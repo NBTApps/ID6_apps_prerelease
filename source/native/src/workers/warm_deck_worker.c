@@ -41,7 +41,6 @@ int main(int argc, char **argv) {
             else cycles=(unsigned)value;
         } else return 2;
     }
-    if (native_android_auto_installed()) cfg.transport=DIAG_HSFZ;
     const pid_t parent=getppid();
     const int socket_fd=gauge_bind(WARM_ACTIVE_PORT);
     if (socket_fd<0 || parent<=1) return 1;
@@ -49,6 +48,8 @@ int main(int argc, char **argv) {
     struct warm_frame frame;
     memset(&frame,0,sizeof frame);
     diag_link_signals();
+    if (cfg.transport == DIAG_AUTO && native_android_auto_installed())
+        cfg.transport = DIAG_HSFZ;
     diag_link_init(&link,&cfg);
     while (diag_running && getppid()==parent && (!cycles || count<cycles)) {
         if (diag_link_up(&link)) {
@@ -56,14 +57,11 @@ int main(int argc, char **argv) {
             for (unsigned reads=0;reads<WARM_COUNT && diag_running;++reads) {
                 const unsigned signal=next;
                 next=(next+1)%WARM_COUNT;
-                if (signal==WARM_TRANS && diag_link_on_most(&link)) {
-                    frame.sample[signal]=0;
-                    continue;
-                }
+                const uint64_t started=bd_mono_ms();
                 const int status=signal==WARM_TRANS && dct ?
                     read_dct_temperature(&link,&frame.celsius[signal]) :
                     temperature(&link,signal,&frame.celsius[signal]);
-                frame.sample[signal]=status==1 ? bd_mono_ms() : 0;
+                frame.sample[signal]=status==1 ? started : 0;
                 if (status==-1) {
                     diag_link_drop(&link);
                     if (diag_link_lost(&link)) diag_running=0;
