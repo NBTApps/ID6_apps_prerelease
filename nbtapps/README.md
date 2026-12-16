@@ -28,8 +28,8 @@ never changed here.
 | `mhd-suite` | MHD+ Suite | `MhdMaps` | payloads | 103 | per screen size |
 | `bootmod3-suite` | Bootmod3 Suite | `Bootmod3Suite` | payloads | 111 | per screen size |
 | `xdrive-control` | xDrive Control | `XDriveControl` | payloads | 112 | per screen size |
-| `road-jet` | Road Jet | `RoadJet` | payloads | 217 | 1280×480 only |
-| `beamer` | BEAMer | `BEAMer` | payloads | 218 | 1280×480 only |
+| `road-jet` | Road Jet | `RoadJet` | payloads | 217 | per screen size |
+| `beamer` | BEAMer | `BEAMer` | payloads | 218 | per screen size |
 | `launchdeck` | LaunchDeck | `LaunchDeck` | payloads | 120 | per screen size |
 | `warmdeck` | WarmDeck | `WarmDeck` | payloads | 115 | per screen size |
 | `hybriddeck` | HybridDeck | `HybridDeck` | payloads | 117 | per screen size |
@@ -145,11 +145,12 @@ make their own throwaway keys.
 
 ## Layouts and hooks
 
-Ten apps (`"layouts": true`) need a layout file per screen resolution. Upstream ships the 1280×480 one only.
-The rest come from two parts of this folder: `make_layouts.py` generates the layouts, and the hook scripts pick
-one on the head unit. `build` refuses one of these apps when a file of either part is missing, and lists
-what is missing. Road Jet and BEAMer ship their 1280×480 layout only, with no hook. This is the contract both
-parts keep to.
+Every app (`"layouts": true`) needs a layout file per screen resolution. Upstream's plugin folders hold the 1280×480
+one only. The rest come from two parts of this folder: `make_layouts.py` generates the layouts, and the hook scripts
+pick one on the head unit. `build` refuses an app when a file of either part is missing, and lists what is missing.
+Road Jet and BEAMer have had them since v0.7.20, the first version whose installer stages them; their packages up to
+0.1.4 hold the 1280×480 layout only, with no hook, and the agent moves its two files aside before the new version's
+hook makes them. An app with `"layouts": false` would be packaged that way. This is the contract both parts keep to.
 
 ### Layouts (the layout step)
 

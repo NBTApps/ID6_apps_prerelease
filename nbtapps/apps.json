@@ -88,7 +88,7 @@
       "workers": ["road-jet-qnx"],
       "connector": 217,
       "images": true,
-      "layouts": false
+      "layouts": true
     },
     {
       "key": "beamer",
@@ -98,7 +98,7 @@
       "workers": ["beamer-qnx"],
       "connector": 218,
       "images": true,
-      "layouts": false
+      "layouts": true
     },
     {
       "key": "launchdeck",

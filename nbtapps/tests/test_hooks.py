@@ -207,7 +207,8 @@ class StaticTests(unittest.TestCase):
     def test_every_layout_app_stamps(self):
         self.assertEqual([app["key"] for app in LAYOUT_APPS],
                          ["boostdeck", "shiftdeck", "engine-fault-codes", "mhd-suite", "bootmod3-suite",
-                          "xdrive-control", "launchdeck", "warmdeck", "hybriddeck", "mg-flasher"])
+                          "xdrive-control", "road-jet", "beamer", "launchdeck", "warmdeck", "hybriddeck",
+                          "mg-flasher"])
         for app in LAYOUT_APPS:
             with self.subTest(app=app["key"]):
                 hooks = stamped(app)

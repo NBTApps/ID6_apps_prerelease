@@ -126,7 +126,7 @@ class CommittedLayoutTests(unittest.TestCase):
     def test_the_layout_apps(self):
         self.assertEqual([app["folder"] for app in self.apps],
                          ["BoostDeck", "ShiftDeck", "EngineCodes", "MhdMaps", "Bootmod3Suite", "XDriveControl",
-                          "LaunchDeck", "WarmDeck", "HybridDeck", "MgFlasher"])
+                          "RoadJet", "BEAMer", "LaunchDeck", "WarmDeck", "HybridDeck", "MgFlasher"])
         self.assertEqual(self.table["generated_sizes"], ["800x480", "960x480"])
         self.assertEqual(self.table["base_shown_at"], ["1440x540", "1920x720"])
 
@@ -279,13 +279,11 @@ class RuleTests(unittest.TestCase):
                 L.pillow()
         self.assertIn("needs Pillow", str(caught.exception))
 
-    def test_road_jet_and_beamer_get_no_layouts(self):
+    def test_layout_apps(self):
+        """Every app in apps.json has layouts. GeneratorTests has an app without them."""
         table = m.load_table(REPO_ROOT)
-        for key in ("road-jet", "beamer"):
-            with self.subTest(key=key):
-                with self.assertRaises(m.Refused) as caught:
-                    L.layout_apps(table, [key])
-                self.assertIn("has no layout per screen size", str(caught.exception))
+        self.assertEqual(L.layout_apps(table), list(table["apps"].values()))
+        self.assertEqual([app["key"] for app in L.layout_apps(table, ["beamer"])], ["beamer"])
         self.assertRaises(m.Refused, L.layout_apps, table, ["no-such-app"])
 
 

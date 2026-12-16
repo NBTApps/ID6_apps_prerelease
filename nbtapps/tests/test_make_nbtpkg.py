@@ -1143,15 +1143,13 @@ class RealZipTests(unittest.TestCase):
 
     @needs_keys
     def test_end_to_end(self):
-        """The apps that need no layout step, from the real zips, signed with a throwaway key, built twice."""
+        """Every app, from the real zips and the committed layouts, signed with a throwaway key, built twice."""
         table = m.load_table(REPO_ROOT)
         nbtcat = load_nbtcat()
         work = tempfile.mkdtemp(prefix="make-nbtpkg-e2e-")
         self.addCleanup(shutil.rmtree, work, True)
         seed, public, _, _ = make_keys(work)
         for key, app in table["apps"].items():
-            if app["layouts"]:
-                continue
             with self.subTest(key=key):
                 archives = []
                 for run in ("a", "b"):
@@ -1166,12 +1164,16 @@ class RealZipTests(unittest.TestCase):
                 self.assertEqual((info["id"], info["version"]), (app["id"], "1.0.0"))
                 hooks = [script for _, script in m.hook_templates(app)]
                 self.assertEqual(info["flags"], (["runs-scripts"] if hooks else []) + ["needs-reboot"])
-                self.assertEqual(hooks, [])
+                self.assertEqual(hooks, ["select-layout.sh", "remove-layout.sh"] if app["layouts"] else [])
                 placed = m.make_manifest(table, app, "1.0.0")["install"]["files"]
                 self.assertEqual(result["manifest"]["install"]["files"], placed)
                 names = {c["path"] for c in result["manifest"]["contents"]}
+                # The files of an app with layouts are in a folder for each size, and none in their final place.
+                shown = {"%s.xml" % app["folder"], m.image_zip(app["folder"])} if app["layouts"] else set()
                 expected = {"payload/%s/%s" % (app["folder"], n) for n in m.plugin_files(app)
-                            if n not in app["workers"]}
+                            if n not in app["workers"] and n not in shown}
+                expected |= {"payload/%s/layouts/%s/%s" % (app["folder"], size, n)
+                             for size in (m.layout_sizes(table, app) if app["layouts"] else []) for n in shown}
                 expected |= {"payload/bin/" + w for w in app["workers"]}
                 expected |= {"licenses/" + os.path.basename(p) for p in [m.PROJECT_LICENSE] + app.get("licenses", [])}
                 expected |= {"hooks/" + script for script in hooks}
