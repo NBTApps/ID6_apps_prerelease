@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
   <pluginApp applicationType="VehicleInformation" applicationWeight="210" text="BoostDeck">
-    <entryButton id="1" action="10">
+    <entryButton id="1" action="10" previewModel="64803">
       <properties>
         <property id="23" value="2" />
       </properties>
@@ -240,63 +240,8 @@
           <hmiAction id="2945" target="520" />
         </actions>
       </combinedAction>
-      <hmiAction id="104" target="104" />
       <hmiAction id="501" target="501" />
       <hmiAction id="500" target="500" />
-      <combinedAction id="2200">
-        <actions>
-          <raAction id="40" />
-          <hmiAction id="3000" target="520" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="2201">
-        <actions>
-          <raAction id="41" />
-          <hmiAction id="3001" target="520" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="2202">
-        <actions>
-          <raAction id="42" />
-          <hmiAction id="3002" target="520" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="2203">
-        <actions>
-          <raAction id="43" />
-          <hmiAction id="3003" target="520" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="2204">
-        <actions>
-          <raAction id="44" />
-          <hmiAction id="3004" target="520" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="2205">
-        <actions>
-          <raAction id="45" />
-          <hmiAction id="3005" target="520" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="2206">
-        <actions>
-          <raAction id="46" />
-          <hmiAction id="3006" target="520" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="2207">
-        <actions>
-          <raAction id="47" />
-          <hmiAction id="3007" target="520" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="2208">
-        <actions>
-          <raAction id="48" />
-          <hmiAction id="3008" target="520" />
-        </actions>
-      </combinedAction>
       <combinedAction id="2210">
         <actions>
           <raAction id="502" />
@@ -495,6 +440,12 @@
           <hmiAction id="4530" target="500" />
         </actions>
       </combinedAction>
+      <combinedAction id="3531">
+        <actions>
+          <raAction id="631" />
+          <hmiAction id="4531" target="500" />
+        </actions>
+      </combinedAction>
       <hmiAction id="510" target="510" />
       <hmiAction id="511" target="511" />
       <hmiAction id="512" target="512" />
@@ -593,17 +544,7 @@
       <raBoolModel id="5144" />
       <raDataModel id="845" modelType="Richtext" />
       <raBoolModel id="5145" />
-      <raDataModel id="110" modelType="Richtext" />
       <raDataModel id="360" modelType="Richtext" />
-      <raBoolModel id="5200" />
-      <raBoolModel id="5201" />
-      <raBoolModel id="5202" />
-      <raBoolModel id="5203" />
-      <raBoolModel id="5204" />
-      <raBoolModel id="5205" />
-      <raBoolModel id="5206" />
-      <raBoolModel id="5207" />
-      <raBoolModel id="5208" />
       <raBoolModel id="5210" />
       <raBoolModel id="5211" />
       <raBoolModel id="5300" />
@@ -637,6 +578,7 @@
       <raBoolModel id="5328" />
       <raBoolModel id="5329" />
       <raBoolModel id="5330" />
+      <raBoolModel id="5331" />
       <raDataModel id="300" modelType="Richtext" />
       <raDataModel id="340" modelType="Richtext" />
       <raDataModel id="370" modelType="Richtext" />
@@ -680,8 +622,11 @@
       <raDataModel id="308" modelType="Richtext" />
       <raDataModel id="348" modelType="Richtext" />
       <raDataModel id="378" modelType="Richtext" />
-      <imageIdModel id="328" imageId="56100" />
+      <imageIdModel id="328" imageId="58000" />
       <imageIdModel id="338" imageId="57000" />
+      <imageIdModel id="65300" imageId="65200" />
+      <imageIdModel id="64801" imageId="64802" />
+      <raPreviewModel id="64803" modelType="StatePreview" previewState="64800" />
     </models>
     <hmiStates>
       <hmiState id="100" text="BoostDeck">
@@ -1041,6 +986,14 @@
               <property id="10" value="36" />
             </properties>
           </label>
+          <image id="65301" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="520" parentId="100" text="BoostDeck settings">
@@ -1055,9 +1008,16 @@
           <button id="125" action="526" text="" model="125" />
           <button id="126" action="527" text="" model="126" />
           <button id="127" action="528" text="" model="127" />
-          <button id="654" action="104" text="" model="110" />
           <button id="1051" action="501" text="" model="360" />
           <button id="1050" action="500" text="Configure gauges" />
+          <image id="65302" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="521" parentId="520" text="Pressure">
@@ -1065,30 +1025,70 @@
           <radiobutton id="700" action="2000" model="5000" text="" textModel="700" />
           <radiobutton id="701" action="2001" model="5001" text="" textModel="701" />
           <radiobutton id="702" action="2002" model="5002" text="" textModel="702" />
+          <image id="65303" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="522" parentId="520" text="Speed">
         <components>
           <radiobutton id="720" action="2020" model="5020" text="" textModel="720" />
           <radiobutton id="721" action="2021" model="5021" text="" textModel="721" />
+          <image id="65304" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="523" parentId="520" text="Temperature">
         <components>
           <radiobutton id="740" action="2040" model="5040" text="" textModel="740" />
           <radiobutton id="741" action="2041" model="5041" text="" textModel="741" />
+          <image id="65305" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="524" parentId="520" text="Gauge style">
         <components>
           <radiobutton id="760" action="2060" model="5060" text="" textModel="760" />
           <radiobutton id="761" action="2061" model="5061" text="" textModel="761" />
+          <image id="65306" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="525" parentId="520" text="Alert mode">
         <components>
           <radiobutton id="780" action="2080" model="5080" text="" textModel="780" />
           <radiobutton id="781" action="2081" model="5081" text="" textModel="781" />
+          <image id="65307" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="526" parentId="520" text="Coolant high">
@@ -1103,6 +1103,14 @@
           <radiobutton id="807" action="2107" model="5107" text="" textModel="807" />
           <radiobutton id="808" action="2108" model="5108" text="" textModel="808" />
           <radiobutton id="809" action="2109" model="5109" text="" textModel="809" />
+          <image id="65308" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="527" parentId="520" text="Oil temp high">
@@ -1117,6 +1125,14 @@
           <radiobutton id="827" action="2127" model="5127" text="" textModel="827" />
           <radiobutton id="828" action="2128" model="5128" text="" textModel="828" />
           <radiobutton id="829" action="2129" model="5129" text="" textModel="829" />
+          <image id="65309" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="528" parentId="520" text="Oil pressure low">
@@ -1127,25 +1143,28 @@
           <radiobutton id="843" action="2143" model="5143" text="" textModel="843" />
           <radiobutton id="844" action="2144" model="5144" text="" textModel="844" />
           <radiobutton id="845" action="2145" model="5145" text="" textModel="845" />
-        </components>
-      </hmiState>
-      <hmiState id="104" parentId="520" text="Gauge color">
-        <components>
-          <radiobutton id="390" action="2200" model="5200" text="BMW Orange" />
-          <radiobutton id="391" action="2201" model="5201" text="Blue" />
-          <radiobutton id="392" action="2202" model="5202" text="Green" />
-          <radiobutton id="393" action="2203" model="5203" text="White" />
-          <radiobutton id="394" action="2204" model="5204" text="Purple" />
-          <radiobutton id="395" action="2205" model="5205" text="Pink" />
-          <radiobutton id="396" action="2206" model="5206" text="Cyan" />
-          <radiobutton id="397" action="2207" model="5207" text="Red" />
-          <radiobutton id="398" action="2208" model="5208" text="Multicolor" />
+          <image id="65310" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="501" parentId="520" text="Engine profile">
         <components>
           <radiobutton id="591" action="2210" model="5210" text="Gasoline" />
           <radiobutton id="592" action="2211" model="5211" text="Diesel (standard OBD PIDs)" />
+          <image id="65311" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="500" parentId="520" text="Configure gauges">
@@ -1159,6 +1178,14 @@
           <button id="546" action="516" text="" model="346" />
           <button id="547" action="517" text="" model="347" />
           <button id="548" action="518" text="" model="348" />
+          <image id="65312" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="510" parentId="500" text="Gauge 1">
@@ -1194,6 +1221,15 @@
           <radiobutton id="3528" action="3528" model="5328" text="Lambda target" />
           <radiobutton id="3529" action="3529" model="5329" text="Catalyst temp" />
           <radiobutton id="3530" action="3530" model="5330" text="Throttle target" />
+          <radiobutton id="3531" action="3531" model="5331" text="Intercooler coolant" />
+          <image id="65313" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="511" parentId="500" text="Gauge 2">
@@ -1229,6 +1265,15 @@
           <radiobutton id="3568" action="3528" model="5328" text="Lambda target" />
           <radiobutton id="3569" action="3529" model="5329" text="Catalyst temp" />
           <radiobutton id="3570" action="3530" model="5330" text="Throttle target" />
+          <radiobutton id="3571" action="3531" model="5331" text="Intercooler coolant" />
+          <image id="65314" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="512" parentId="500" text="Gauge 3">
@@ -1264,6 +1309,15 @@
           <radiobutton id="3608" action="3528" model="5328" text="Lambda target" />
           <radiobutton id="3609" action="3529" model="5329" text="Catalyst temp" />
           <radiobutton id="3610" action="3530" model="5330" text="Throttle target" />
+          <radiobutton id="3611" action="3531" model="5331" text="Intercooler coolant" />
+          <image id="65315" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="513" parentId="500" text="Gauge 4">
@@ -1299,6 +1353,15 @@
           <radiobutton id="3648" action="3528" model="5328" text="Lambda target" />
           <radiobutton id="3649" action="3529" model="5329" text="Catalyst temp" />
           <radiobutton id="3650" action="3530" model="5330" text="Throttle target" />
+          <radiobutton id="3651" action="3531" model="5331" text="Intercooler coolant" />
+          <image id="65316" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="514" parentId="500" text="Gauge 5">
@@ -1334,6 +1397,15 @@
           <radiobutton id="3688" action="3528" model="5328" text="Lambda target" />
           <radiobutton id="3689" action="3529" model="5329" text="Catalyst temp" />
           <radiobutton id="3690" action="3530" model="5330" text="Throttle target" />
+          <radiobutton id="3691" action="3531" model="5331" text="Intercooler coolant" />
+          <image id="65317" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="515" parentId="500" text="Gauge 6">
@@ -1369,6 +1441,15 @@
           <radiobutton id="3728" action="3528" model="5328" text="Lambda target" />
           <radiobutton id="3729" action="3529" model="5329" text="Catalyst temp" />
           <radiobutton id="3730" action="3530" model="5330" text="Throttle target" />
+          <radiobutton id="3731" action="3531" model="5331" text="Intercooler coolant" />
+          <image id="65318" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="516" parentId="500" text="Gauge 7">
@@ -1404,6 +1485,15 @@
           <radiobutton id="3768" action="3528" model="5328" text="Lambda target" />
           <radiobutton id="3769" action="3529" model="5329" text="Catalyst temp" />
           <radiobutton id="3770" action="3530" model="5330" text="Throttle target" />
+          <radiobutton id="3771" action="3531" model="5331" text="Intercooler coolant" />
+          <image id="65319" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="517" parentId="500" text="Gauge 8">
@@ -1439,6 +1529,15 @@
           <radiobutton id="3808" action="3528" model="5328" text="Lambda target" />
           <radiobutton id="3809" action="3529" model="5329" text="Catalyst temp" />
           <radiobutton id="3810" action="3530" model="5330" text="Throttle target" />
+          <radiobutton id="3811" action="3531" model="5331" text="Intercooler coolant" />
+          <image id="65320" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="518" parentId="500" text="Gauge 9">
@@ -1474,6 +1573,28 @@
           <radiobutton id="3848" action="3528" model="5328" text="Lambda target" />
           <radiobutton id="3849" action="3529" model="5329" text="Catalyst temp" />
           <radiobutton id="3850" action="3530" model="5330" text="Throttle target" />
+          <radiobutton id="3851" action="3531" model="5331" text="Intercooler coolant" />
+          <image id="65321" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
+        </components>
+      </hmiState>
+      <hmiState id="64800">
+        <components>
+          <image id="64804" model="64801">
+            <properties>
+              <property id="3" value="true" />
+              <property id="9" value="229" />
+              <property id="10" value="171" />
+              <property id="20" value="3" />
+              <property id="21" value="118" />
+            </properties>
+          </image>
         </components>
       </hmiState>
     </hmiStates>

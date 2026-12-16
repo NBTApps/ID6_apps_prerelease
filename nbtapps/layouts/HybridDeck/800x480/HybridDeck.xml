@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
   <pluginApp applicationType="VehicleInformation" applicationWeight="207" text="HybridDeck">
-    <entryButton id="1" action="10">
+    <entryButton id="1" action="10" previewModel="64803">
       <properties>
         <property id="23" value="2" />
       </properties>
@@ -21,6 +21,9 @@
       <raDataModel id="54" modelType="Richtext" />
       <raDataModel id="55" modelType="Richtext" />
       <raDataModel id="58" modelType="Richtext" />
+      <imageIdModel id="65300" imageId="65200" />
+      <imageIdModel id="64801" imageId="64802" />
+      <raPreviewModel id="64803" modelType="StatePreview" previewState="64800" />
     </models>
     <hmiStates>
       <hmiState id="100" text="HybridDeck">
@@ -174,6 +177,27 @@
               <property id="10" value="26" />
             </properties>
           </label>
+          <image id="65301" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
+        </components>
+      </hmiState>
+      <hmiState id="64800">
+        <components>
+          <image id="64804" model="64801">
+            <properties>
+              <property id="3" value="true" />
+              <property id="9" value="229" />
+              <property id="10" value="171" />
+              <property id="20" value="3" />
+              <property id="21" value="118" />
+            </properties>
+          </image>
         </components>
       </hmiState>
     </hmiStates>

@@ -48,6 +48,7 @@ QUIET = (lambda *args: None)
 AXIS = {"20": "x", "9": "x", "21": "y", "10": "y"}
 SIZE_IDS = {"9", "10"}
 PROPERTY = re.compile(rb'<property id="([0-9]+)" value="([^"]*)"')
+PICTURE = re.compile(rb'<hmiState id="64800">.*?</hmiState>', re.DOTALL)
 
 
 def rule(value, size, base="1280x480", pid="9"):
@@ -58,9 +59,18 @@ def rule(value, size, base="1280x480", pid="9"):
     return max(1 if pid in SIZE_IDS else 0, round(Fraction(value) * factor))
 
 
+def picture_rule(value, size, base="1280x480"):
+    """The y of the 300 high picture that the menu shows beside the app's entry, which keeps its middle."""
+    return value + (300 - rule(300, size, base)) // 2
+
+
 def blanked(xml):
-    """The XML with the values to scale taken out, and those values: (skeleton, [(id, value)])."""
-    values = [(pid.decode(), value.decode()) for pid, value in PROPERTY.findall(xml) if pid.decode() in AXIS]
+    """The XML with the values to scale taken out, and those values: (skeleton, [(id, value)]), where the id of the
+    menu picture's y is "picture"."""
+    inside = [mo.span() for mo in PICTURE.finditer(xml)]
+    values = [("picture" if mo.group(1) == b"21" and any(a <= mo.start() < b for a, b in inside)
+               else mo.group(1).decode(), mo.group(2).decode())
+              for mo in PROPERTY.finditer(xml) if mo.group(1).decode() in AXIS]
     skeleton = PROPERTY.sub(lambda mo: mo.group(0) if mo.group(1).decode() not in AXIS
                             else b'<property id="' + mo.group(1) + b'" value=""', xml)
     return skeleton, values
@@ -170,9 +180,28 @@ class CommittedLayoutTests(unittest.TestCase):
         self.assertEqual(made_skeleton, base_skeleton)
         self.assertEqual([pid for pid, _ in made_values], [pid for pid, _ in base_values])
         self.assertEqual([value for _, value in made_values],
-                         [str(rule(int(value), size, self.table["base_size"], pid)) for pid, value in base_values])
+                         [str(picture_rule(int(value), size, self.table["base_size"]) if pid == "picture" else
+                              rule(int(value), size, self.table["base_size"], pid)) for pid, value in base_values])
         self.assertGreater(len(made_values), 0)
+        self.assertEqual([pid for pid, _ in made_values].count("picture"), 1)
         m.check_description("%s/%s.xml" % (size, folder), made)
+
+    def test_upstream_stages_the_same(self):
+        """Upstream's payload zip holds the layouts its installer places, as <folder>/layouts/<size>/<Folder>.xml
+        and its image zip. Ours are the same XML, and images of the same names and sizes: when upstream changes its
+        rule, this says so."""
+        for app in self.apps:
+            folder, pin = app["folder"], app["download"]
+            with zipfile.ZipFile(os.path.join(REPO_ROOT, app["zip"])) as payloads:
+                for size in self.table["generated_sizes"]:
+                    with self.subTest(app=app["key"], size=size):
+                        where = "%s/layouts/%s/" % (pin["folder"], size)
+                        self.assertEqual(self.read(folder, size, "%s.xml" % folder),
+                                         payloads.read("%s%s.xml" % (where, folder)))
+                        theirs = zip_entries(payloads.read(where + m.image_zip(folder)))
+                        ours = zip_entries(self.read(folder, size, m.image_zip(folder)))
+                        self.assertEqual({i.filename: png_size(d)[:2] for i, d in ours},
+                                         {i.filename: png_size(d)[:2] for i, d in theirs})
 
     def test_image_zips_by_the_rule(self):
         for key, folder, size in self.each():
@@ -239,6 +268,11 @@ class RuleTests(unittest.TestCase):
         self.assertEqual([m.content_width(s) for s in ("800x480", "960x480", "1280x480", "1440x540", "1920x720")],
                          [720, 900, 1260, 1260, 1260])
 
+    def test_preview_y(self):
+        # 300 x 4/7 = 171.43 and x 5/7 = 214.29: the picture is 171 and 214 high, and loses 129 and 86
+        self.assertEqual([L.preview_y(54, Fraction(4, 7)), L.preview_y(54, Fraction(5, 7)), L.preview_y(54, 1)],
+                         [118, 97, 54])
+
     def test_without_pillow(self):
         with mock.patch.dict(sys.modules, {"PIL": None}):
             with self.assertRaises(m.Refused) as caught:
@@ -288,19 +322,40 @@ BASE_XML = """<?xml version='1.0' encoding='utf-8'?>
           </label>
         </components>
       </hmiState>
+      <hmiState id="64800">
+        <components>
+          <image id="64804" model="64801">
+            <properties>
+              <property id="9" value="{w3}" />
+              <property id="10" value="{h3}" />
+              <property id="20" value="{x3}" />
+              <property id="21" value="{y3}" />
+            </properties>
+          </image>
+        </components>
+      </hmiState>
+      <hmiState id="102">
+        <components>
+          <label id="5" model="81">
+            <properties>
+              <property id="21" value="{y4}" />
+            </properties>
+          </label>
+        </components>
+      </hmiState>
     </hmiStates>
   </pluginApp>
 </pluginApps>"""
 
-# The values of BASE_XML at each size, worked out by hand.
+# The values of BASE_XML at each size, worked out by hand. y3 is the menu picture's: 54 + (300 - h3) / 2.
 VALUES = {
-    "1280x480": dict(x1=1172, y1=76, w1=58, h1=1, x2=0, y2=9, w2=1, h2=400),
+    "1280x480": dict(x1=1172, y1=76, w1=58, h1=1, x2=0, y2=9, w2=1, h2=400, x3=6, y3=54, w3=400, h3=300, y4=54),
     # x 4/7 (720 of 1260 units): 669.71, 43.43, 33.14, 0.57, 5.14, 228.57
-    "800x480": dict(x1=670, y1=43, w1=33, h1=1, x2=0, y2=5, w2=1, h2=229),
+    "800x480": dict(x1=670, y1=43, w1=33, h1=1, x2=0, y2=5, w2=1, h2=229, x3=3, y3=118, w3=229, h3=171, y4=31),
     # x 5/7 (900): 837.14, 54.29, 41.43, 0.71, 6.43, 285.71
-    "960x480": dict(x1=837, y1=54, w1=41, h1=1, x2=0, y2=6, w2=1, h2=286),
+    "960x480": dict(x1=837, y1=54, w1=41, h1=1, x2=0, y2=6, w2=1, h2=286, x3=4, y3=97, w3=286, h3=214, y4=39),
     # x 3/7 (540): 502.29, 32.57, 24.86, 0.43, 3.86, 171.43
-    "320x240": dict(x1=502, y1=33, w1=25, h1=1, x2=0, y2=4, w2=1, h2=171),
+    "320x240": dict(x1=502, y1=33, w1=25, h1=1, x2=0, y2=4, w2=1, h2=171, x3=3, y3=139, w3=171, h3=129, y4=23),
 }
 SIZES = ["800x480", "960x480", "320x240"]
 
@@ -547,6 +602,9 @@ class GeneratorTests(unittest.TestCase):
             (b'<property id="23" value="2" />', b'<property id="23" value="2" id="23" />', "not well-formed"),
             (b"<properties>", b'<properties><!-- <property id="20" value="1" /> -->', "the XML parser sees"),
             (b"<pluginApps>", b"<!DOCTYPE x><pluginApps>", "document type"),
+            (b'<property id="10" value="300" />', b'<property id="10" value="299" />', "picture is 299 high, not 300"),
+            (b'<hmiState id="102">', b'<hmiState id="64800">', "is there twice or is not written"),
+            (b'<hmiState id="64800">', b"<hmiState id='64800'>", "is there twice or is not written"),
         ]
         for old, new, needle in cases:
             with self.subTest(needle=needle):

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
   <pluginApp applicationType="VehicleInformation" applicationWeight="219" text="LaunchDeck">
-    <entryButton id="1" action="10">
+    <entryButton id="1" action="10" previewModel="64803">
       <properties>
         <property id="23" value="2" />
       </properties>
@@ -40,6 +40,9 @@
       <imageIdModel id="87" imageId="57861" />
       <imageIdModel id="88" imageId="57861" />
       <imageIdModel id="89" imageId="57861" />
+      <imageIdModel id="65300" imageId="65200" />
+      <imageIdModel id="64801" imageId="64802" />
+      <raPreviewModel id="64803" modelType="StatePreview" previewState="64800" />
     </models>
     <hmiStates>
       <hmiState id="100" text="LaunchDeck">
@@ -308,6 +311,27 @@
               <property id="10" value="36" />
               <property id="2" value="false" />
               <property id="3" value="true" />
+            </properties>
+          </image>
+          <image id="65301" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="900" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
+        </components>
+      </hmiState>
+      <hmiState id="64800">
+        <components>
+          <image id="64804" model="64801">
+            <properties>
+              <property id="3" value="true" />
+              <property id="9" value="286" />
+              <property id="10" value="214" />
+              <property id="20" value="4" />
+              <property id="21" value="97" />
             </properties>
           </image>
         </components>

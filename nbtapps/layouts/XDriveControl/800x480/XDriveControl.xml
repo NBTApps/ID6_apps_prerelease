@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <pluginApps>
   <pluginApp applicationType="VehicleInformation" applicationWeight="216" text="xDrive Control (experimental)">
-    <entryButton id="1" action="10">
+    <entryButton id="1" action="10" previewModel="64803">
       <properties>
         <property id="23" value="2" />
       </properties>
@@ -16,134 +16,156 @@
     </actions>
     <models>
       <raDataModel id="50" modelType="Richtext" />
-      <imageIdModel id="59400" imageId="59400" />
-      <imageIdModel id="59500" imageId="59500" />
-      <imageIdModel id="59501" imageId="59501" />
-      <imageIdModel id="59502" imageId="59502" />
-      <imageIdModel id="59516" imageId="59516" />
-      <imageIdModel id="59532" imageId="59532" />
+      <raDataModel id="51" modelType="Richtext" />
+      <raDataModel id="52" modelType="Richtext" />
+      <imageIdModel id="65300" imageId="65200" />
+      <imageIdModel id="64801" imageId="64802" />
+      <raPreviewModel id="64803" modelType="StatePreview" previewState="64800" />
     </models>
     <hmiStates>
       <hmiState id="100" text="xDrive Control (experimental)">
         <components>
-          <image id="59410" model="59400">
+          <button id="200" text="Refresh mode" action="21">
             <properties>
-              <property id="20" value="470" />
-              <property id="21" value="6" />
-              <property id="9" value="203" />
-              <property id="10" value="37" />
-              <property id="2" value="false" />
-              <property id="3" value="true" />
-            </properties>
-          </image>
-          <button id="200" text="Read transfer case mode" action="21" imageModel="59500">
-            <properties>
-              <property id="20" value="16" />
-              <property id="21" value="47" />
-              <property id="9" value="313" />
-              <property id="10" value="25" />
+              <property id="20" value="14" />
+              <property id="21" value="69" />
+              <property id="9" value="385" />
+              <property id="10" value="31" />
             </properties>
           </button>
-          <button id="201" text="Request rear-wheel drive" action="11" imageModel="59501">
+          <button id="201" text="Request rear-wheel drive" action="11">
             <properties>
-              <property id="20" value="345" />
-              <property id="21" value="47" />
-              <property id="9" value="313" />
-              <property id="10" value="25" />
+              <property id="20" value="14" />
+              <property id="21" value="105" />
+              <property id="9" value="385" />
+              <property id="10" value="31" />
             </properties>
           </button>
-          <button id="202" text="Restore all-wheel drive" action="12" imageModel="59502">
+          <button id="202" text="Restore all-wheel drive" action="12">
             <properties>
-              <property id="20" value="16" />
-              <property id="21" value="75" />
-              <property id="9" value="313" />
-              <property id="10" value="25" />
+              <property id="20" value="14" />
+              <property id="21" value="142" />
+              <property id="9" value="385" />
+              <property id="10" value="31" />
             </properties>
           </button>
           <label id="203" model="50">
             <properties>
-              <property id="20" value="16" />
-              <property id="21" value="222" />
-              <property id="9" value="657" />
-              <property id="10" value="18" />
+              <property id="20" value="14" />
+              <property id="21" value="188" />
+              <property id="9" value="669" />
+              <property id="10" value="47" />
             </properties>
           </label>
+          <label id="210" model="51">
+            <properties>
+              <property id="20" value="14" />
+              <property id="21" value="8" />
+              <property id="9" value="385" />
+              <property id="10" value="29" />
+            </properties>
+          </label>
+          <label id="211" model="52">
+            <properties>
+              <property id="20" value="14" />
+              <property id="21" value="41" />
+              <property id="9" value="385" />
+              <property id="10" value="26" />
+            </properties>
+          </label>
+          <image id="65301" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="101" parentId="100" text="Confirm rear-wheel drive">
         <components>
-          <image id="59411" model="59400">
-            <properties>
-              <property id="20" value="470" />
-              <property id="21" value="6" />
-              <property id="9" value="203" />
-              <property id="10" value="37" />
-              <property id="2" value="false" />
-              <property id="3" value="true" />
-            </properties>
-          </image>
           <label id="204" text="In Park, parking brake set. Engine off, or running on F-series DSC_25.">
             <properties>
-              <property id="20" value="16" />
-              <property id="21" value="44" />
-              <property id="9" value="657" />
-              <property id="10" value="19" />
+              <property id="20" value="14" />
+              <property id="21" value="89" />
+              <property id="9" value="669" />
+              <property id="10" value="63" />
             </properties>
           </label>
-          <button id="205" action="22" text="Confirm rear-wheel drive" imageModel="59516">
+          <button id="205" action="22" text="Confirm rear-wheel drive">
             <properties>
-              <property id="20" value="16" />
-              <property id="21" value="67" />
-              <property id="9" value="313" />
-              <property id="10" value="25" />
+              <property id="20" value="14" />
+              <property id="21" value="21" />
+              <property id="9" value="385" />
+              <property id="10" value="42" />
             </properties>
           </button>
           <label id="206" model="50">
             <properties>
-              <property id="20" value="16" />
-              <property id="21" value="222" />
-              <property id="9" value="657" />
-              <property id="10" value="18" />
+              <property id="20" value="14" />
+              <property id="21" value="172" />
+              <property id="9" value="669" />
+              <property id="10" value="59" />
             </properties>
           </label>
+          <image id="65302" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
         </components>
       </hmiState>
       <hmiState id="102" parentId="100" text="Confirm all-wheel drive">
         <components>
-          <image id="59412" model="59400">
-            <properties>
-              <property id="20" value="470" />
-              <property id="21" value="6" />
-              <property id="9" value="203" />
-              <property id="10" value="37" />
-              <property id="2" value="false" />
-              <property id="3" value="true" />
-            </properties>
-          </image>
           <label id="207" text="In Park, parking brake set. Engine off, or running on F-series DSC_25.">
             <properties>
-              <property id="20" value="16" />
-              <property id="21" value="44" />
-              <property id="9" value="657" />
-              <property id="10" value="19" />
+              <property id="20" value="14" />
+              <property id="21" value="89" />
+              <property id="9" value="669" />
+              <property id="10" value="63" />
             </properties>
           </label>
-          <button id="208" action="23" text="Confirm all-wheel drive" imageModel="59532">
+          <button id="208" action="23" text="Confirm all-wheel drive">
             <properties>
-              <property id="20" value="16" />
-              <property id="21" value="67" />
-              <property id="9" value="313" />
-              <property id="10" value="25" />
+              <property id="20" value="14" />
+              <property id="21" value="21" />
+              <property id="9" value="385" />
+              <property id="10" value="42" />
             </properties>
           </button>
           <label id="209" model="50">
             <properties>
-              <property id="20" value="16" />
-              <property id="21" value="222" />
-              <property id="9" value="657" />
-              <property id="10" value="18" />
+              <property id="20" value="14" />
+              <property id="21" value="172" />
+              <property id="9" value="669" />
+              <property id="10" value="59" />
             </properties>
           </label>
+          <image id="65303" model="65300">
+            <properties>
+              <property id="20" value="0" />
+              <property id="21" value="1" />
+              <property id="9" value="720" />
+              <property id="10" value="2" />
+            </properties>
+          </image>
+        </components>
+      </hmiState>
+      <hmiState id="64800">
+        <components>
+          <image id="64804" model="64801">
+            <properties>
+              <property id="3" value="true" />
+              <property id="9" value="229" />
+              <property id="10" value="171" />
+              <property id="20" value="3" />
+              <property id="21" value="118" />
+            </properties>
+          </image>
         </components>
       </hmiState>
     </hmiStates>

@@ -112,7 +112,11 @@ KNOWN_PATHS = ("/dev/null", "/var/opt/hmi/data/ID5/gateway-ip.txt",
                "/var/opt/hmi/data/ID5/Plugins/CarPlayMenu/librghook.so",
                # MG Flasher's optional readback locators, which an owner writes and its worker only reads
                # (source/native/src/workers/mg_flasher_worker.c, load_profile). No package places or removes it.
-               "/var/opt/hmi/data/rw/mgflasher-live-profile.txt")
+               "/var/opt/hmi/data/rw/mgflasher-live-profile.txt",
+               # The colour that upstream's iDrive Appearance app (DeckAppearance, not packaged here) saves for every
+               # app. The plugins only read it, and show their default colour without it
+               # (source/native/src/common/deck_accent.h, id6_read_accent). No package places or removes it.
+               "/var/opt/hmi/data/ID5/DeckAppearance-accent/app-colour")
 # The system's libraries are also read from /fs/sda0/opt/sys/lib/, where the system partition is mounted: HUD
 # Gauges' worker loads the MOST library from there. BoostDeck's chime loads the sound library from /opt/mm/lib/
 # (source/native/src/workers/boost_tone.c). /work/build/ is no folder on the head unit: the toolchain's libgcc,

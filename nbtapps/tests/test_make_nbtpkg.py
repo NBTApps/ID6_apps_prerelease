@@ -472,7 +472,8 @@ class PluginTests(FixtureCase):
                      b"/var/opt/hmi/data/ID5/Plugins/NbtAad/NbtAad.manifest",
                      b"/var/opt/hmi/data/rw/Plugins/CarPlayMenu/librghook.so",
                      b"/opt/mm/lib/libasound/libasound.so", b"/work/build/gcc-4.9.4/libgcc/config/arm/bpabi.S",
-                     b"/var/opt/hmi/data/rw/mgflasher-live-profile.txt"):
+                     b"/var/opt/hmi/data/rw/mgflasher-live-profile.txt",
+                     b"/var/opt/hmi/data/ID5/DeckAppearance-accent/app-colour"):
             self.with_path(path)
             self.with_path(path, "Delta/delta-qnx")
         self.fx.read("delta")

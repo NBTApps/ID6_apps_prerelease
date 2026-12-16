@@ -11,7 +11,7 @@ Nothing is compiled here. Each package holds upstream's prebuilt files as they a
 committed them in `packages/*.zip`. Since v0.7.18 it publishes them only as a release asset, the installer's
 payload zip (`iDriveDeck-v<version>-payloads.zip`), whose `payload/<Folder>/` is each plugin folder. `apps.json`
 pins that zip's address and SHA-256 under `downloads`, and `make_nbtpkg.py fetch` downloads it to
-`nbtapps/upstream/`, which git ignores. The apps are built from upstream's v0.7.19.
+`nbtapps/upstream/`, which git ignores. The apps are built from upstream's v0.7.20.
 
 The fork's own files are this folder and `.github/workflows/nbtpkg.yml`. Everything else is upstream's and is
 never changed here.
@@ -35,9 +35,11 @@ never changed here.
 | `hybriddeck` | HybridDeck | `HybridDeck` | payloads | 117 | per screen size |
 | `mg-flasher` | MG Flasher | `MgFlasher` | payloads | 116 | per screen size |
 
-"payloads" is `nbtapps/upstream/iDriveDeck-v0.7.19-payloads.zip`, the asset of upstream's release
-`installer-v0.7.19`. xDrive Control has had images, and so layouts, since v0.7.18. Upstream's full-screen apps
-(`ID6Full*`, from v0.7.18) and its EntryNav2 apps, in the same zip, are not packaged here.
+"payloads" is `nbtapps/upstream/iDriveDeck-v0.7.20-payloads.zip`, the asset of upstream's release
+`installer-v0.7.20`. xDrive Control has had images, and so layouts, since v0.7.18. Upstream's full-screen apps
+(`ID6Full*`, from v0.7.18) and its EntryNav2 apps, in the same zip, are not packaged here. Nor are the apps that
+are new in v0.7.20: SportDeck, DPFDeck, iDrive Appearance (`DeckAppearance`, which writes to the head unit's system
+partition) and Wired CarPlay (`WiredCarPlay`).
 
 HUD Gauges (`hud-gauges`, `HudTest`, connector 107) was retired upstream in v0.7.18, and `packages/hud-gauges.zip`
 with it. Its released packages, up to 0.1.2, stay in the catalogue; no new version is built, and it is no longer in
@@ -95,6 +97,8 @@ Before it builds, `make_nbtpkg.py build` refuses the app unless:
   `/opt/mm/lib/` (where BoostDeck's chime loads the sound library from, `source/native/src/workers/boost_tone.c`),
   `/var/opt/hmi/data/rw/mgflasher-live-profile.txt` (MG Flasher's optional readback locators, which an owner
   writes and its worker only reads),
+  `/var/opt/hmi/data/ID5/DeckAppearance-accent/app-colour` (the colour that upstream's iDrive Appearance saves for
+  every app; since v0.7.20 the libraries read it, and never write it, `source/native/src/common/deck_accent.h`),
   the files of other add-ons that the dashboards and HUD Gauges only look for (native Android Auto's
   `/opt/aa/nbt-aad` and `NbtAad.manifest`, and CarPlay Advanced's `librghook.so`, see
   `source/native/src/common/gauge_coexistence.h`), a path under `/work/build/` (no folder on the head unit: the
@@ -182,16 +186,20 @@ The head unit lays every screen out in 540 units of height, scales the result to
 - each PNG in the image zip is resized to (width × f, height × f) in RGBA with a Lanczos filter, and saved as a
   PNG. An image whose size does not change is copied as it is. The zip has the base's entries in the base's order,
   deflated, with a fixed time;
-- results are rounded to the nearest whole number, halves to the even one, and a width or height is at least 1.
+- results are rounded to the nearest whole number, halves to the even one, and a width or height is at least 1;
+- the y (`id="21"`) of the picture in `<hmiState id="64800">` follows another rule. Since v0.7.20 the menu shows that
+  picture, 400×300, beside the app's entry. It is in the menu's own pane, so it gets smaller with the rest and
+  keeps its middle: y + (300 − round(300 f)) / 2, rounded down (54 becomes 118 at 800×480 and 97 at 960×480).
 
-The XML is byte for byte what the installer stages, and the images are of the same sizes (checked against
-v0.7.6). 1440×540 and 1920×720 are 8:3 screens: `apps.json`'s `base_shown_at` lists them, and they get the
+The XML is byte for byte what the installer stages, and the images are of the same names and sizes. The payload zip
+holds what it stages, under `payload/layouts/<WxH>/`, and `tests/test_make_layouts.py` compares the two, so a rule
+that upstream changes fails the tests. 1440×540 and 1920×720 are 8:3 screens: `apps.json`'s `base_shown_at` lists them, and they get the
 1280×480 layout, which the head unit scales to them. Until 0.1.3 these packages followed the installer's earlier
 rule, fx = W/1280 and fy = H/480, which made the 1440×540 and 1920×720 layouts 1.125 and 1.5 times as wide as
 the 1260 units those screens give, and the 800×480 and 960×480 ones wider than their 720 and 900 units. The script reads
 the base through `make_nbtpkg.py`'s checks, and refuses a base it does not know how to scale: a property id other
-than 2, 3, 9, 10, 20, 21 and 23, a value to scale that is not a plain non-negative whole number, or an image zip
-entry that is not a PNG named `<digits>.png`. It writes each app's folder whole, through a temporary folder
+than 2, 3, 9, 10, 20, 21 and 23, a value to scale that is not a plain non-negative whole number, a menu picture that
+is not 300 high, or an image zip entry that is not a PNG named `<digits>.png`. It writes each app's folder whole, through a temporary folder
 beside it.
 
 It needs Pillow; the layouts here were made with Pillow 13.0.0 on Python 3.14. The release workflow never runs
@@ -309,9 +317,11 @@ without layouts and without `written` has no hook. The hooks never remove a fold
 one for an upgrade (`NBT_ACTION=upgrade`), they leave the files. `tests/test_hooks.py` runs `remove-saved.sh` as
 it does the others.
 
-BoostDeck and ShiftDeck save their colour, units and shift-light settings in
+BoostDeck saves its units, dials and alerts, and ShiftDeck its units and shift light, in
 `/var/opt/hmi/data/ID5/BoostDeck.prefs` and, since upstream v0.7.18, `/var/opt/hmi/data/ID5/ShiftDeck.v2.prefs`
-(four bytes each, see `source/native/src/common/gauge_preferences.h`). ShiftDeck still reads the
+(see `source/native/src/plugins/boost_preferences.h` and `source/native/src/common/gauge_preferences.h`). BoostDeck's
+gauge colour was saved there too until v0.7.19. Since v0.7.20 it has no such setting and takes the colour iDrive
+Appearance saved, or its default one, turquoise. ShiftDeck still reads the
 `ShiftDeck.prefs` of earlier versions once, to carry its settings over (`kLegacyPreferences` in
 `source/native/src/plugins/shift_deck.cpp`), so that path is in its library and both are under `written`. BoostDeck also saves which reading each gauge position shows, for its
 gasoline and diesel layouts, in `/var/opt/hmi/data/ID5/BoostDeck.signals` (`saveAssignments` in
@@ -371,7 +381,7 @@ from `nbtapps/upstream/`.
 
 ```sh
 git fetch upstream --tags
-git merge installer-v0.7.19
+git merge installer-v0.7.20
 python3 nbtapps/make_nbtpkg.py fetch
 python3 -m unittest discover -s nbtapps/tests
 ```

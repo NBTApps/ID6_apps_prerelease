@@ -12,19 +12,23 @@ of the part of the screen an app gets, 720 at 800x480, 900 at 960x480 and 1260 o
 - in <Folder>.xml, the value of each <property id="20"> (x), <property id="9"> (width), <property id="21"> (y) and
   <property id="10"> (height) is multiplied by f. The file is changed as text: every other byte stays as it is in
   the base file;
+- but for the y of the picture that the menu shows beside an app's entry (<hmiState id="64800">, since v0.7.20). It
+  is drawn in the menu's own pane, so it is not moved up with the layout: it stays centred where the base's is, at
+  y + (PREVIEW_HEIGHT - PREVIEW_HEIGHT x f) / 2, rounded down;
 - each PNG in <Folder>_ALL_Images.zip is resized to (width x f, height x f), in RGBA with a Lanczos filter. An
   image whose size does not change is copied as it is;
 - every result is rounded to the nearest whole number, halves to the even one, and a width or height is at least 1.
 
-This is the rule of upstream's own desktop installer since v0.7.5 (source/tools/desktop-installer/
-stage-payload.py), from Andreas Boehm's measurements in upstream's issue #113. The head unit scales a layout to an
+This is the rule of upstream's own desktop installer since v0.7.5, with the picture's since v0.7.20
+(source/tools/desktop-installer/stage-payload.py, compact_xml), from Andreas Boehm's measurements in upstream's
+issue #113. The head unit scales a layout to an
 8:3 screen itself, so 1440x540 and 1920x720 (base_shown_at) get the base layout and none of their own. The output goes to nbtapps/layouts/<Folder>/, with a SOURCE
 file that pins the two base files by their SHA-256. README.md beside this file has the contract.
 
 The base files come from the upstream zip through make_nbtpkg.py, with all its checks. This script refuses a base
 file it does not know how to scale: a property id other than those it knows, a value to scale that is not a plain
-non-negative whole number, a <property> written in another form, or an image zip entry that is not a PNG named
-<digits>.png.
+non-negative whole number, a <property> written in another form, a menu picture that is not PREVIEW_HEIGHT high, or
+an image zip entry that is not a PNG named <digits>.png.
 
 --check compares the XML and SOURCE byte for byte, and the images by their size and decoded pixels, since PNG and
 zip bytes can differ between zlib builds. It writes nothing, and exits with 1 and names each difference.
@@ -53,6 +57,9 @@ Refused = m.Refused
 X, Y, WIDTH, HEIGHT = "20", "21", "9", "10"
 SCALED = {X: "x", Y: "y", WIDTH: "w", HEIGHT: "h"}       # the property ids this script scales, and along what
 KEPT = {"2", "3", "23"}                                   # the ids it knows and leaves alone
+PREVIEW_STATE = "64800"                                   # the hmiState of the picture beside an app's menu entry
+PREVIEW_HEIGHT = 300                                      # its height (source/tools/menu_preview.py, SIZE)
+PREVIEW = re.compile(rb'<hmiState\b[^>]*\bid="64800"[^>]*>.*?</hmiState>', re.DOTALL)    # as upstream finds it
 WHOLE = re.compile(rb"0|[1-9][0-9]*")
 PROPERTY = re.compile(rb"<property\b([^>]*)>")
 ATTRIBUTE = re.compile(rb'\s+([A-Za-z_][A-Za-z0-9_.-]*)="([^"<&]*)"')
@@ -95,12 +102,23 @@ def scaled_size(width, height, fx, fy):
     return scaled(width, fx, 1), scaled(height, fy, 1)
 
 
+def preview_y(value, factor):
+    """The y of the menu's picture: the picture gets smaller and keeps its middle."""
+    return value + (PREVIEW_HEIGHT - scaled(PREVIEW_HEIGHT, factor, 1)) // 2
+
+
 # ---- the XML --------------------------------------------------------------------------------------------------
 
 def geometry(name, data):
-    """The values to scale in a base <Folder>.xml: [(start, end, id, value)], where data[start:end] is the value.
-    Refuses a property this script does not know, or one written in a form it does not read."""
+    """The values to scale in a base <Folder>.xml: [(start, end, id, value, preview)], where data[start:end] is the
+    value and preview says that it is the menu picture's. Refuses a property this script does not know, or one
+    written in a form it does not read."""
     tree = m.parse_xml(name, data)
+    pictures = [match.span() for match in PREVIEW.finditer(data)]
+    states = [state for state in tree.iter("hmiState") if state.get("id") == PREVIEW_STATE]
+    if len(states) > 1 or len(pictures) != len(states):
+        raise Refused("%s: <hmiState id=\"%s\">, the menu's picture, is there twice or is not written as this script "
+                      "reads it" % (name, PREVIEW_STATE))
     found, ids = [], []
     for match in PROPERTY.finditer(data):
         inside = match.group(1)
@@ -125,7 +143,11 @@ def geometry(name, data):
                 raise Refused("%s: <property id=\"%s\"> has the value %r, which is not a plain non-negative whole "
                               "number: this script does not know how to scale it"
                               % (name, pid, value.decode("utf-8", "replace")))
-            found.append(spans["value"] + (pid, int(value)))
+            preview = any(start <= at < end for start, end in pictures)
+            if preview and pid == HEIGHT and int(value) != PREVIEW_HEIGHT:
+                raise Refused("%s: the menu's picture is %d high, not %d: this script does not know how to centre it"
+                              % (name, int(value), PREVIEW_HEIGHT))
+            found.append(spans["value"] + (pid, int(value), preview))
         elif pid not in KEPT:
             raise Refused("%s has <property id=\"%s\">, which this script does not know. It scales %s and leaves %s "
                           "alone; find out what the new id is before adding it to one of them"
@@ -142,9 +164,9 @@ def scale_xml(name, data, fx, fy):
     factor = {"x": fx, "w": fx, "y": fy, "h": fy}
     out, pos = [], 0
     expected = []
-    for start, end, pid, value in geometry(name, data):
+    for start, end, pid, value, preview in geometry(name, data):
         axis = SCALED[pid]
-        new = scaled(value, factor[axis], 1 if axis in "wh" else 0)
+        new = preview_y(value, fy) if preview and axis == "y" else scaled(value, factor[axis], 1 if axis in "wh" else 0)
         out += [data[pos:start], str(new).encode("ascii")]
         pos = end
         expected.append(str(new))
